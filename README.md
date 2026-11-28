@@ -1,60 +1,40 @@
-# Gestión de obras · Angular
+# Gestión de obras Atlanta
 
- **Angular 22** 
+Aplicación de gestión de obras organizada como un proyecto con frontend y base de datos versionada.
 
-## Requisitos y comandos
+## Carpetas
 
-Node.js lo exige Angular 22.
-
-```bash
-npm install
-npm start          # http://localhost:4200
-npm test           # 40 pruebas de la lógica (Vitest)
-npm run build      # producción → dist/
+```text
+.
+├── frontend/    Aplicación Angular: presentación, modelos, DAO y dependencias npm
+├── supabase/    Esquema PostgreSQL, migraciones SQL y funciones seguras de servidor
+└── .vscode/     Configuración del espacio de trabajo
 ```
 
-## Estructura
-```
-src/app/
-  core/
-    modelos/     Reglas de negocio (antes js/modelos). Un servicio por modelo; no tocan la interfaz.
-                 almacen.ts = ÚNICO lugar con los datos y la persistencia (localStorage)
-    export/      Excel (ExcelJS, carga diferida) y exportación/importación de valorizaciones
-    utils/       fechas, formato, descargas
-    guards.ts    sesión y permiso por módulo
-  shared/        Piezas reutilizables: modal, campos de formulario (validación), gráficos, KPI, etc.
-  layout/        Menú lateral, barra superior y campana
-  pages/         Una pantalla por archivo (antes js/vistas/paginas + controladores)
-  modales/       Un formulario por archivo (antes js/vistas/modales)
+## Ejecutar el frontend
+
+```powershell
+npm start
 ```
 
-Equivalencias: `Controlador` → eventos del componente · `VIEWS.x` → componente de `pages/` ·
-`openModal` → `ModalServicio.abrir(Componente)` · `state` → signals del componente · `Almacen.guardar()` → `Almacen.cambio()`.
+Ejecuta `npm start` desde la raíz del repositorio. El lanzador usa las dependencias instaladas en `frontend/`. Si es la primera instalación, ejecuta `npm install --prefix frontend` una vez.
 
-## Puntos de migración a Supabase
+## Base de datos
 
-| Hoy (navegador) | Con Supabase |
-|---|---|
-| `Almacen.cargar()` / `guardar()` (localStorage) | Consultas y escrituras a tablas (obras, valorizaciones, cartas, trabajadores, usuarios…) |
-| `UsuarioModelo.iniciarSesion()` (simulado) | Supabase Auth; `Usuario.rol` y `obras` pasan a una tabla de perfiles |
-| `ArchivoModelo` (IndexedDB) | Supabase Storage |
-| Permisos en `UsuarioModelo.autorizar()` | Repetir las mismas reglas como políticas RLS |
-| Reglas de `ValorizacionModelo` (quién aprueba, versión oficial) | Repetirlas en la base de datos (funciones/triggers) |
+El frontend usa Supabase Auth, PostgreSQL con RLS y Storage privado a través de adaptadores DAO. La guía de configuración y despliegue está en [`supabase/README.md`](supabase/README.md).
 
-Los modelos solo leen y modifican `Almacen` y llaman a `almacen.cambio()`; al conectar Supabase, los componentes no necesitan cambiar.
+## Publicar en Vercel
 
-## Código eliminado respecto al proyecto original
+Configura la raíz del proyecto en Vercel como la raíz de este repositorio. El archivo `vercel.json` instala las dependencias del frontend, ejecuta la compilación de producción y publica `frontend/dist/gestion-obras/browser`. También redirige las rutas de Angular a `index.html`. La aplicación conserva la conexión al proyecto Supabase configurado en el frontend.
 
-Modo demostración (ya no hace falta: existe el administrador), compatibilidad con datos de versiones anteriores,
-resumen económico (G.G./utilidad) sin pantalla que lo abriera, cuatro exportadores a Excel sin botón
-(`libroAvance`, `libroCartas`, `libroPersonal`, `libroCalendario`), botón «Descargar» de la valorización (era un aviso),
-opciones de reglas financieras nunca configurables, estado «En elaboración», funciones sin uso, selectores CSS huérfanos
-y las librerías copiadas en `vendor/` (ahora vienen de npm).
+El acceso usa Google OAuth de Supabase para Administrador, Residente y Supervisor. Usuarios Solo lectura también pueden usar correo y una contraseña individual asignada al autorizar la cuenta. Configura las credenciales OAuth de Google y agrega el origen local actual y `https://<dominio-vercel>/login` a las URLs permitidas de Supabase Auth. La configuración y la lista de correos permitidos se describen en [`supabase/README.md`](supabase/README.md).
 
-## Integrantes del proyecto
-- Cabanillas Rojas Stefany Fiorella
-- Ochoa Uribe Luis Diego
-- Ladi José Villanueva Colonia
+## Estructura MVC actual
 
-
-
+- `frontend/src/app/pages/`: pantallas y controladores de presentación Angular.
+- `frontend/src/app/core/modelos/`: modelos y reglas de negocio.
+- `frontend/src/app/core/dao/`: contratos DAO.
+- `frontend/src/app/core/persistencia/supabase/`: adaptadores activos de Supabase.
+- `frontend/src/app/core/persistencia/local/`: adaptadores locales conservados para desarrollo y pruebas; no están seleccionados en la aplicación.
+- `frontend/src/app/core/estado/`: señal compartida de actualización de interfaz.
+- `supabase/migrations/`: cambios versionados del esquema de base de datos.
