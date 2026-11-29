@@ -1047,11 +1047,28 @@ export type Database = {
         ]
       }
     }
+
     Functions: {
       es_administrador: { Args: never; Returns: boolean }
       puede_en_obra: {
         Args: { p_accion?: string; p_modulo: string; p_obra: string }
         Returns: boolean
+      }
+      crear_valorizacion_con_version: {
+        Args: {
+          p_obra_id: string
+          p_periodo: string
+          p_dias: number
+          p_version: number
+          p_vb: number
+          p_reajuste: number
+          p_deduccion: number
+          p_adelanto_directo: number
+          p_adelanto_materiales: number
+          p_fondo_garantia: number
+          p_penalidades: number
+        }
+        Returns: string
       }
     }
     Enums: {
@@ -1060,6 +1077,7 @@ export type Database = {
     CompositeTypes: {
       [_ in never]: never
     }
+
   }
 }
 

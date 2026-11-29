@@ -50,16 +50,27 @@ export class ValorizacionSupabaseDAO implements ValorizacionDAO {
     }).filter((v): v is Valorizacion => !!v);
   }
 
-  async agregar(obra: Obra, valorizacion: Valorizacion): Promise<void> {
-    const auth = await this.authUser();
-    const obraId = this.uuid(obra.id);
-    const periodo = `${valorizacion.key}-01`;
-    const { data: head, error } = await this.supabase.from('valorizaciones').insert({ obra_id: obraId, periodo, dias: valorizacion.dias, creada_por: auth.id })
-      .select('id').single();
-    if (error) throw new Error(`No se pudo crear la valorización: ${error.message}`);
-    const { error: versionError } = await this.supabase.from('valorizacion_versiones').insert(this.versionRow(obraId, head.id, valorizacion, auth.id));
-    if (versionError) throw new Error(`Se creó la cabecera pero no la versión de la valorización: ${versionError.message}`);
+async agregar(obra: Obra, valorizacion: Valorizacion): Promise<void> {
+  const obraId = this.uuid(obra.id);
+
+  const { error } = await this.supabase.rpc('crear_valorizacion_con_version', {
+    p_obra_id: obraId,
+    p_periodo: `${valorizacion.key}-01`,
+    p_dias: valorizacion.dias,
+    p_version: valorizacion.version,
+    p_vb: valorizacion.vb,
+    p_reajuste: valorizacion.reaj,
+    p_deduccion: valorizacion.ded,
+    p_adelanto_directo: valorizacion.advD,
+    p_adelanto_materiales: valorizacion.advM,
+    p_fondo_garantia: valorizacion.fondo,
+    p_penalidades: valorizacion.pen,
+  });
+
+  if (error) {
+    throw new Error(`No se pudo crear la valorización: ${error.message}`);
   }
+}
 
   async actualizar(obra: Obra, valorizacion: Valorizacion): Promise<void> {
     const auth = await this.authUser();
