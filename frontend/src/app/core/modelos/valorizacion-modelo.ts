@@ -254,7 +254,7 @@ export class ValorizacionModelo {
   }
 
   async marcarPagada(o: Obra, n: number): Promise<Res<{ val: Valorizacion }>> {
-    const a = this.usuarios.autorizar('Valorizaciones');
+    const a = this.usuarios.autorizar('Valorizaciones', 'ver');
     if (!a.ok) return a;
     if (!this.rolAprueba()) return { ok: false, error: `Solo los roles ${APROBADORES.join(' y ')} pueden marcar una valorización como pagada.` };
     const original = this.porNumero(o, n);
